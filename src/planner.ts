@@ -1,7 +1,7 @@
 import { fastHash } from './fastHash.js'
 import { isGoalReached } from './isGoalReached.js'
 import { perform } from './perform.js'
-import { sortPlanQueue } from './sortPlanQueue.js'
+import { type ItemQueue, sortPlanQueue } from './sortPlanQueue.js'
 
 
 export type GoalFacts = Record<string, (boolean | number)>
@@ -21,11 +21,7 @@ export function planner(
 ): Action[] | null {
   if (isGoalReached(goal, currentState)) return []
 
-  const queue: {
-    state: GoalFacts
-    plan: Action[]
-    totalUtility: number
-  }[] = [{
+  let level: ItemQueue[] = [{
     state: currentState,
     plan: [],
     totalUtility: 0,
@@ -33,34 +29,34 @@ export function planner(
 
   const visited = new Set<string>()
 
-  while (queue.length > 0) {
-    // Sort the plan queue before processing the next step
-    // minimize steps and at the same time maximize the meaning in these steps
-    queue.sort(sortPlanQueue)
+  while (level.length > 0) {
+    // Descendants are always one step longer, so they cannot precede plans of the current level
+    if (level.length > 1) level.sort(sortPlanQueue)
 
-    const { state, plan, totalUtility } = queue.shift()!
-    const stateKey = fastHash(state)
+    const nextLevel: ItemQueue[] = []
 
-    if (visited.has(stateKey)) continue
-    visited.add(stateKey)
+    for (const { state, plan, totalUtility } of level) {
+      const stateKey = fastHash(state)
 
-    if (isGoalReached(goal, state)) return plan
+      if (visited.has(stateKey)) continue
+      visited.add(stateKey)
 
-    // Check every action
-    for (const action of actions) {
-      // Can the action be performed
-      if (isGoalReached(action.preconditions, state)) {
-        const newState = perform(state, action.effects)
-        const newPlan = [...plan, action]
+      if (isGoalReached(goal, state)) return plan
+
+      for (const action of actions) {
+        if (!isGoalReached(action.preconditions, state)) continue
+
         const actionUtility = (action.reward ?? 0) + (action.priority ?? 0)
 
-        queue.push({
-          state: newState,
-          plan: newPlan,
+        nextLevel.push({
+          state: perform(state, action.effects),
+          plan: [...plan, action],
           totalUtility: totalUtility + actionUtility,
         })
       }
     }
+
+    level = nextLevel
   }
 
   return null // Plan not found
