@@ -1,19 +1,14 @@
 {
-    "compilerOptions": {
-      "lib": ["ES2024", "DOM"],
-      "target": "ES2024",
-      "module": "NodeNext",
-      "moduleResolution": "NodeNext",
-      "outDir": "./lib/",
-      "strict": true,
-      "esModuleInterop": true,
-      "forceConsistentCasingInFileNames": true,
-      "skipLibCheck": true,
-      "checkJs": true,
-      "allowJs": true,
-      "declaration": true,
-      "declarationMap": true,
-      "allowSyntheticDefaultImports": true
-    },
-    "files": ["./src/index.ts"]
-  }
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["ES2024"],
+    "module": "NodeNext",
+    "verbatimModuleSyntax": true,
+    "rootDir": "./src",
+    "outDir": "./lib",
+    "declaration": true,
+    "strict": true,
+    "types": []
+  },
+  "files": ["./src/index.ts"]
+}
